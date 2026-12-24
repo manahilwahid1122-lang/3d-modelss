@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Luxury Garage</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#d9d2c7;font-family:Georgia,serif;color:#1d1a17}
+canvas{display:block;position:fixed;inset:0;touch-action:none}
+.ui{position:fixed;left:0;right:0;text-align:center;pointer-events:none;z-index:2}
+button{pointer-events:auto;font:15px Georgia,serif;border:0;border-radius:30px;padding:12px 18px;margin:4px;background:#ffffffe8;color:#1d1a17;box-shadow:0 3px 12px #0003}
+#nav{bottom:calc(14px + env(safe-area-inset-bottom))}
+#hint,#status{font-size:13px;background:#fffc;display:inline-block;padding:6px 12px;border-radius:20px}
+#top{top:calc(10px + env(safe-area-inset-top))}
+#back{position:fixed;left:12px;top:calc(12px + env(safe-area-inset-top));z-index:3}
+#card{bottom:calc(14px + env(safe-area-inset-bottom))}
+#card div{display:inline-block;background:#ffffffe0;border-radius:18px;padding:12px 20px;max-width:85%;max-height:28vh;overflow:auto;pointer-events:auto}
+h1{font-size:21px;margin:0 0 4px}p{margin:0}[hidden]{display:none!important}
+</style></head><body>
+<div class="ui" id="top"><div id="hint">Swipe to drive through · Tap a vehicle</div><br><div id="status" hidden></div></div>
+<button id="back" hidden>← Garage</button>
+<div class="ui" id="nav"><button data-y="1.05">◀ Cars</button><button data-y="0">Ahead</button><button data-y="-1.05">Bikes ▶</button></div>
+<div class="ui" id="card" hidden><div><h1></h1><p></p></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+/* ========== EDIT YOUR MESSAGES HERE ==========
+   [name, file, length in metres, faces backwards?, background colour, MESSAGE] */
+const BASE='https://raw.githubusercontent.com/manahilwahid1122-lang/3d-modelss/main/Cars/';
+const ROOT='https://raw.githubusercontent.com/manahilwahid1122-lang/';
+const MSG='Your personal message goes here.';
+const CARS=[
+['Bugatti Chiron Super Sport (2021)',ROOT+'3d-models/main/2021_bugatti_chiron_super_sport_300_1.glb',4.8,0,340,MSG],
+['Bugatti Chiron Super Sport (2022)',ROOT+'3d-modelss/main/2022_bugatti_chiron_super_sport%20(1).glb',4.6,0,265,MSG],
+['Porsche 911 GT3 (2022)','2022_porsche_911_gt3_touring_992.glb',4.6,0,40,MSG],
+['Koenigsegg Chimera (2024)','2024_koenigsegg_chimera%20(1).glb',4.6,0,235,MSG],
+['Pagani Imola Roadster','2024_pagani_imola_roadster%20(1).glb',4.6,0,200,MSG],
+['BMW M4 CSL','bmw_m4csl-compressed.glb',4.8,0,215,MSG],
+['Koenigsegg Jesko Attack','jesko_attack_darker_red%20(1)-compressed-compressed%20(1).glb',4.6,0,5,MSG],
+['Bugatti Bolide 2024','bugatti_bolide_2024_exposure_minus2.glb',4.8,0,125,MSG],
+['Bugatti Bolide','bugatti_bolide_low_exposure.glb',4.8,0,205,MSG],
+['Ferrari SF90','ferrari_sf90_wine_black.glb',4.7,0,350,MSG],
+['Koenigsegg Jesko Absolut','jesko_absolut_low_exposure.glb',4.8,0,30,MSG],
+['Vision Mercedes-Maybach 6','mercedes-maybach_vision_6.glb',10.54,0,285,MSG],
+['Ford Mustang (1965)','mustang_1965_low_exposure.glb',4.6,0,220,MSG],
+['Porsche 911 GT1 Straßenversion','porsche_911_gt1_straenversion_www.vecarz.com.glb',4.9,0,190,MSG]];
+const BIKES=[
+['Yamaha YZF (2021)','yamaha_yzf_2021_lilac-compressed.glb',2.05,1,275,MSG],
+['BMW S1000 RR','bmw_s1000_rr%20(2)-compressed.glb',2.07,1,355,MSG],
+['Honda CBR650R','honda_cbr650r%20(1)-compressed.glb',2.12,1,45,MSG],
+['Aprilia RSV4','aprilia_rsv4_1.glb',2.04,0,20,MSG],
+['Ducati V4 R','ducati_v4r%20(1).glb',2.07,1,8,MSG],
+['Honda CB 750 F Super Sport (1970)','honda_cb_750_f_super_sport_1970_1.glb',2.2,0,35,MSG],
+['Kawasaki Ninja H2','kawasaki_ninja_h2_free.glb',2.08,1,110,MSG],
+['Royal Enfield Classic 350','royal_enfield_classic_350-compressed_1.glb',2.15,1,80,MSG],
+['Yamaha R1','yamaha_r1_1.glb',2.05,1,320,MSG],
+['Suzuki GSX','suzuki_gsx_black_darker.glb',2.07,1,210,MSG]];
+/* ============================================= */
+
+const $=s=>document.querySelector(s), V3=THREE.Vector3;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.toneMapping=THREE.NeutralToneMapping;   // keeps paint colours true
+document.body.prepend(renderer.domElement);
+renderer.domElement.addEventListener('webglcontextlost',()=>{$('#status').hidden=false;$('#status').textContent='Phone ran out of graphics memory. Please reload the page.'});
+const env=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture;
+const hall=new THREE.Scene(); hall.environment=env; hall.background=new THREE.Color('#d9d2c7');
+const cam=new THREE.PerspectiveCamera(60,1,.1,200); cam.rotation.order='YXZ';
+
+/* ---------- architecture ---------- */
+const std=(color,roughness=.7,extra={})=>new THREE.MeshStandardMaterial({color,roughness,...extra});
+const glow=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);hall.add(o);return o}
+function surface(base,draw,rx,ry){
+  const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);draw(g);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t;
+}
+const R=Math.random;
+const mottle=g=>{for(let i=0;i<500;i++){const x=R()*512,y=R()*512,r=4+R()*40,v=R()<.5?'255,255,255':'40,35,30',f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,`rgba(${v},.028)`);f.addColorStop(1,`rgba(${v},0)`);g.fillStyle=f;g.fillRect(x-r,y-r,r*2,r*2)}};
+const wood=surface('#8a6344',g=>{for(let i=0;i<1400;i++){g.strokeStyle=R()<.5?'rgba(50,28,12,.22)':'rgba(230,190,140,.14)';g.lineWidth=.5+R()*2;const x=R()*512;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+R()*9-4,170,x+R()*9-4,340,x,512);g.stroke()}
+  g.fillStyle='#2e1d12';for(let x=0;x<512;x+=128)g.fillRect(x,0,3,512)},18,1);
+const concrete=surface('#a49d93',mottle,3,14), stone=surface('#9a9996',mottle,4,20);
+const LEN=78, MID=-27;
+box(16,.2,LEN,std('#ffffff',.14,{map:stone,metalness:.25}),0,-.1,MID);          // polished grey floor
+for(let z=10;z>-64;z-=4)box(16,.004,.015,std('#8a8986'),0,.002,z);     // floor joints
+box(16,.2,LEN,std('#ffffff',.85,{map:concrete}),0,4.7,MID);                             // ceiling
+for(const s of [-1,1]){
+  const w=new THREE.Mesh(new THREE.PlaneGeometry(LEN,4.6),std('#ffffff',.42,{map:wood}));
+  w.position.set(s*7.8,2.3,MID);w.rotation.y=-s*Math.PI/2;hall.add(w);
+  box(.06,.02,LEN,glow('#fff4de'),s*1.7,.01,MID);                       // floor light lines
+  box(.08,.04,LEN,glow('#fff4de'),s*7.6,4.55,MID);
+  for(let z=8;z>-64;z-=8)box(.1,4.6,.12,std('#a8895a',.28,{metalness:.9}),s*7.73,2.3,z); // brass fins
+}
+box(16,4.6,.2,std('#ffffff',.42,{map:wood}),0,2.3,-66);
+box(5,2.6,.05,std('#cfd9dd',.08,{metalness:.9}),0,1.5,-65.8);
+const panels=[];
+for(let z=6;z>-64;z-=5){const m=glow('#77726a');panels.push(m);for(const x of [-4,4])box(4.2,.05,1.1,m,x,4.56,z);box(.07,.03,3.6,m,0,4.57,z-2.5)}
+const hemi=new THREE.HemisphereLight('#fff7ea','#8d8a86',.5);hall.add(hemi);
+const sun=new THREE.DirectionalLight('#ffffff',.3);sun.position.set(2,5,3);hall.add(sun);
+
+/* ---------- vehicle slots ---------- */
+const slots=[];
+function shadowTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,4,32,32,32);r.addColorStop(0,'#000a');r.addColorStop(1,'#0000');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+const shadow=new THREE.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false});
+function addSlot(d,x,z,yaw){
+  const [name,file,len,flip,hue,msg]=d, g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=yaw;hall.add(g);
+  const bike=len<3, L=Math.min(len,5);
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(L*1.15,bike?1:2.6),shadow);sh.rotation.x=-Math.PI/2;sh.position.y=.012;g.add(sh);
+  const hit=new THREE.Mesh(new THREE.BoxGeometry(L,1.4,bike?.9:2.1),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.7;g.add(hit);
+  const s={name,url:file.startsWith('http')?file:BASE+file,len,flip,hue,msg,g,z,hit,model:null,state:'idle',error:'',i:slots.length};
+  hit.userData.s=s;slots.push(s);
+}
+function status(){
+  const bad=slots.filter(s=>s.state==='error'),n=slots.filter(s=>s.state==='loading').length;
+  $('#status').hidden=!(n||bad.length);
+  if(!(n||bad.length))return;
+  $('#status').textContent=n?'Loading vehicles… '+pct:bad.length+' could not load ('+bad[0].error+'). Tap its shadow to retry.';
+}
+let pct='';
+CARS.forEach((d,i)=>addSlot(d,-4.3,-i*4.3,-.7));
+BIKES.forEach((d,i)=>addSlot(d,3.6,-i*(13*4.3/9),Math.PI+.7));
+
+/* ---------- loading and unloading ---------- */
+const loader=new GLTFLoader().setDRACOLoader(new DRACOLoader().setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/'));
+async function download(url,onProgress){
+  let cache;try{cache=await caches.open('garage-v1');const hit=await cache.match(url);if(hit)return await hit.arrayBuffer()}catch{}
+  const res=await fetch(url);
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  if(!res.body?.getReader){onProgress('');return await res.arrayBuffer()}
+  const total=+res.headers.get('content-length')||0,reader=res.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;onProgress(total&&got<=total?Math.round(got/total*100)+'%':(got/1e6).toFixed(1)+' MB')}
+  const buf=await new Blob(parts).arrayBuffer();
+  cache?.put(url,new Response(buf.slice(0))).catch(()=>{});
+  return buf;
+}
+async function fetchModel(url,onProgress){
+  try{return await download(url,onProgress)}
+  catch(e){return await download(url.replace('raw.githubusercontent.com/','cdn.jsdelivr.net/gh/').replace('/main/','@main/'),onProgress).catch(()=>{throw e})}
+}
+let busy=0;
+async function load(s){
+  busy++;s.state='loading';pct='';status();
+  try{
+    const gltf=await loader.parseAsync(await fetchModel(s.url,p=>{pct=p;status()}),'');
+    const model=gltf.scene, turn=new THREE.Group(), wrap=new THREE.Group();turn.add(model);wrap.add(turn);
+    let b=new THREE.Box3().setFromObject(turn,true);const size=b.getSize(new V3());
+    turn.rotation.y=(size.z>size.x||s.len>10?Math.PI/2:0)+(s.flip?Math.PI:0);
+    b.setFromObject(turn,true);const n=b.getSize(new V3()),c=b.getCenter(new V3());
+    const k=s.len>10?s.len/Math.max(n.x,n.z):s.len/n.x;
+    turn.position.set(-c.x,-b.min.y,-c.z);wrap.scale.setScalar(k);
+    s.model=wrap;s.h=n.y*k;s.state='ready';s.g.add(wrap);
+  }catch(e){console.error(s.name,e);s.state='error';s.error=String(e.message||e).slice(0,60)}
+  busy--;status();
+}
+function unload(s){
+  s.model.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const m of [o.material].flat()){for(const v of Object.values(m))if(v?.isTexture){v.dispose();v.image?.close?.()}m.dispose()}});
+  s.g.remove(s.model);s.model=null;s.state='idle';
+}
+function manage(){
+  const z=cam.position.z;
+  for(const s of slots)if(s.state==='ready'&&s!==open&&(s.z<z-27||s.z>z+10))unload(s);
+  const next=slots.filter(s=>s.state==='idle'&&s.z>z-22&&s.z<z+5).sort((a,b)=>Math.abs(a.z-z+6)-Math.abs(b.z-z+6));
+  while(busy<2&&next.length)load(next.shift());
+}
+
+/* ---------- detail view ---------- */
+const room=new THREE.Scene();room.environment=env;room.environmentIntensity=1.15;
+room.add(new THREE.HemisphereLight('#ffffff','#999999',1));
+const key=new THREE.DirectionalLight('#ffffff',1.2);key.position.set(4,6,5);room.add(key);
+const orbitCam=new THREE.PerspectiveCamera(40,1,.05,100);
+const orbit=new OrbitControls(orbitCam,renderer.domElement);orbit.enabled=false;orbit.enablePan=false;orbit.enableDamping=true;
+let open=null;
+function background(s){
+  const h=s.hue, a=`hsl(${h} 45% 90%)`, b=`hsl(${h} 35% 66%)`, l=`hsl(${h} 50% 97% / .55)`;
+  return [`repeating-linear-gradient(90deg,transparent 0 46px,${l} 46px 49px)`,
+    `repeating-radial-gradient(circle at 50% 42%,transparent 0 60px,${l} 60px 62px)`,
+    `repeating-linear-gradient(${30+s.i*11}deg,transparent 0 70px,${l} 70px 100px)`,
+    `radial-gradient(circle,${l} 2px,transparent 3px) 0 0/34px 34px`][s.i%4]+`,radial-gradient(ellipse at 50% 42%,${a},${b})`;
+}
+function ui(detail){
+  for(const id of ['#back','#card'])$(id).hidden=!detail;
+  for(const id of ['#nav','#top'])$(id).hidden=detail;
+  orbit.enabled=detail;
+}
+function show(s){
+  open=s;room.add(s.model);document.body.style.background=background(s);
+  $('#card h1').textContent=s.name;$('#card p').textContent=s.msg;
+  orbit.target.set(0,s.h*.4,0);
+  const L=Math.min(s.len,6), d=L*.6/(Math.tan(20*Math.PI/180)*Math.min(innerWidth/innerHeight,1.4));
+  orbit.minDistance=L*.45;orbit.maxDistance=d*2;orbit.minPolarAngle=.02;orbit.maxPolarAngle=1.62;
+  orbitCam.position.set(d*.6,orbit.target.y+d*.28,d*.75);orbit.update();
+  ui(true);history.pushState({v:1},'');
+}
+function close(){if(!open)return;open.g.add(open.model);open=null;ui(false)}
+$('#back').onclick=()=>history.back();
+addEventListener('popstate',close);
+
+/* ---------- touch ---------- */
+let target=7, yaw=0, yawTo=0, drag=null;
+cam.position.set(0,2.1,target);
+const el=renderer.domElement, ray=new THREE.Raycaster();
+el.addEventListener('pointerdown',e=>{if(!open)drag={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,moved:false}});
+el.addEventListener('pointermove',e=>{
+  if(!drag||open)return;
+  const dx=e.clientX-drag.lx,dy=e.clientY-drag.ly;drag.lx=e.clientX;drag.ly=e.clientY;
+  if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10)drag.moved=true;
+  // swipe left (or up) = drive forward
+  target=THREE.MathUtils.clamp(target+(Math.abs(dx)>Math.abs(dy)?dx:dy)*.045,-58,8);
+});
+el.addEventListener('pointerup',e=>{
+  if(drag&&!drag.moved&&!open){
+    ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+    const s=ray.intersectObjects(slots.map(s=>s.hit))[0]?.object;
+    const v=s?.userData.s;
+    if(v){if(v.state==='ready')show(v);else if(v.state==='error'||(v.state==='idle'&&busy<3))load(v)}
+  }
+  drag=null;
+});
+el.addEventListener('pointercancel',()=>drag=null);
+document.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>yawTo=+b.dataset.y);
+
+function resize(){renderer.setSize(innerWidth,innerHeight);const a=innerWidth/innerHeight;cam.aspect=orbitCam.aspect=a;cam.fov=a<1?78:58;cam.updateProjectionMatrix();orbitCam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+/* ---------- animation + lighting reveal ---------- */
+const start=performance.now();let tick=0;
+renderer.setAnimationLoop(()=>{
+  const t=(performance.now()-start)/1000;
+  const on=THREE.MathUtils.clamp((t-1)/5,0,1);
+  panels.forEach((m,i)=>{if(t>1+i*.36)m.color.set('#fffaf0')});
+  hemi.intensity=.5+.9*on;sun.intensity=.3+1*on;hall.environmentIntensity=.35+.75*on;
+  if(open){orbit.update();renderer.render(room,orbitCam);return}
+  cam.position.z+=(target-cam.position.z)*.09;yaw+=(yawTo-yaw)*.08;cam.rotation.set(-.11,yaw,0);
+  if(tick++%20===0)manage();
+  renderer.render(hall,cam);
+});
+window.garage={slots,show,drive:z=>target=z};
+</script></body></html>

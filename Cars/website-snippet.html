@@ -1,0 +1,15 @@
+<!-- Paste into your website's HTML. Then give your Garage button: onclick="openGarage()" -->
+<div id="garage-wrap" style="position:fixed;inset:0;z-index:99999;display:none;background:#000"></div>
+<script>
+const GARAGE_URL='https://manahilwahid1122-lang.github.io/3d-modelss/Cars/';
+function openGarage(){
+  const w=document.getElementById('garage-wrap');
+  w.innerHTML='<iframe src="'+GARAGE_URL+'" style="width:100%;height:100%;border:0" title="Your garage"></iframe>';
+  w.style.display='block';
+}
+addEventListener('message',e=>{
+  if(e.origin==='https://manahilwahid1122-lang.github.io'&&e.data&&e.data.type==='garage-exit'){
+    const w=document.getElementById('garage-wrap');w.style.display='none';w.innerHTML='';   // you are back on World Made of You
+  }
+});
+</script>

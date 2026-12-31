@@ -29,14 +29,28 @@ body{background:#000}canvas{z-index:1}
 #letter p{margin:0 0 14px}#letter button{display:block;margin:20px auto 2px;background:#2a2119;color:#f1dfb9;border:1px solid #c9a46a;font-style:italic;font-size:17px}
 #bye{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:30px;text-align:center;background:#000;color:#f1e2c2;font:italic 28px/1.4 'Cormorant Garamond',Georgia,serif;opacity:0;pointer-events:none;transition:opacity 1.2s}
 #bye span{opacity:0;transition:opacity 1.2s 1s}#bye.on{opacity:1;pointer-events:auto}#bye.on span{opacity:1}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap"></head><body>
+#bg{height:100%!important;background-size:cover!important}
+#pill,#name{position:fixed;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}
+#pill{bottom:calc(14px + env(safe-area-inset-bottom));margin:0;background:var(--bg);color:var(--fg);border:1px solid var(--line);font:600 21px 'Dancing Script',cursive}
+#name{bottom:calc(70px + env(safe-area-inset-bottom));color:#fff;font:14px Lora,serif;text-shadow:0 1px 6px #000}
+body{--bg:#14110d;--fg:#f1e4c6;--line:#c9a46a}body.bike{--bg:#16233f;--fg:#e6edff;--line:#9fb4e8}
+#card{position:fixed;left:14px;right:14px;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));max-height:62%;z-index:4;overflow-y:auto;touch-action:pan-y;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:18px;padding:18px 20px;text-align:center;box-sizing:border-box;font-family:Lora,serif}
+#card h1{font:600 28px 'Dancing Script',cursive;color:var(--fg);margin:0 34px}#card h1:after{display:none}
+#card p{font-size:15px;line-height:1.7}#close{position:absolute;right:8px;top:8px;margin:0;padding:6px 12px;background:transparent;color:var(--fg);box-shadow:none;font-size:18px}
+#letter div{background:#f6e7e1;color:#6d1f2c;font:500 21px/1.7 'Dancing Script',cursive;box-shadow:0 20px 60px #000a;padding:24px 22px}
+#letter button{background:#6d1f2c;color:#fbeeea;border:0;font:15px Lora,serif}
+#walk{left:12px;bottom:calc(62px + env(safe-area-inset-bottom));flex-direction:column}#walk button{user-select:none;touch-action:none}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&family=Lora&display=swap"></head><body>
 <div id="bg" hidden></div>
 <button id="back" hidden>← Garage</button>
 <div class="bar" id="tabs"><button class="on" data-c="0">Cars</button><button data-c="14">Bikes</button></div>
 <div class="bar" id="exitbar"><button id="exit">Exit the Garage</button></div>
 <button id="fail" hidden></button>
-<div id="card" hidden><h1></h1><p></p><small id="full"></small></div>
-<div id="letter"><div><p>If I'm with you, you can skip this because I'll talkkkkk a lot by myself. But if I'm not, make sure to read this!</p><p>Welcome to your own little garage! I picked these cars and bikes one by one, and trust me, it took a hell lot of effort.</p><p>It'll take a little time to load everything so please be patient.</p><p>Some of these are ones I've heard you talk about, some because I thought you'd love them, and some because I love them. I added one of mine too because obv I couldn't leave myself out of your garage.</p><p>You'll find cars on one side and bikes on the other.</p><p>Take your time exploring all the cars and bikes. There are quite a few, so don't just look at the first one and leave! Make sure you check out all of them. Every car and bike is a 3D model, so you can scroll through the collection, tap on any vehicle to see it up close and explore it from different angles.</p><p>Every vehicle has its own little space, and when you select one, you'll get to see it properly along with its name and a little note from me.</p><p>Have a proper look around, explore the different vehicles and take your time with them. I hope you find some of your favourites in there.</p><p>And please don't judge my choices too much. I tried! Some of these took me forever to find and get working properly.</p><p>And if you don't understand anything, if something isn't working or if there's anything you don't like, just let me know and I'll change it. Also, if you want me to add any other car or bike, just tell me and I'll try my best.</p><p>I really hope you enjoy this little garage I've made for you.</p><button id="enter">Enter your garage</button></div></div>
+<div id="name" hidden></div>
+<button id="pill" hidden>A little note for you ♡</button>
+<div id="card" hidden><button id="close" aria-label="Close note">×</button><h1></h1><p></p><small id="full"></small></div>
+<div class="bar" id="walk"><button data-w="1" aria-label="Walk forward">▲</button><button data-w="-1" aria-label="Walk back">▼</button></div>
+<div id="letter"><div><p>If I'm with you, you can skip this because I'll talkkkkk a lot by myself. But if I'm not, make sure to read this!</p><p>Welcome to your own little garage! I picked these cars and bikes one by one, and trust me, it took a hell lot of effort.</p><p>It'll take a little time to load everything so please be patient.</p><p>Some of these are ones I've heard you talk about, some because I thought you'd love them, and some because I love them. I added one of mine too because obv I couldn't leave myself out of your garage.</p><p>You'll find cars on one side and bikes on the other.</p><p>Take your time exploring all the cars and bikes. There are quite a few, so don't just look at the first one and leave! Make sure you check out all of them. Every car and bike is a 3D model, so you can scroll through the collection, tap on any vehicle to see it up close and explore it from different angles.</p><p>Every vehicle has its own little space, and when you select one, you'll get to see it properly along with its name and a little note from me.</p><p>Have a proper look around, explore the different vehicles and take your time with them. I hope you find some of your favourites in there.</p><p>And please don't judge my choices too much. I tried! Some of these took me forever to find and get working properly.</p><p>And if you don't understand anything, if something isn't working or if there's anything you don't like, just let me know and I'll change it. Also, if you want me to add any other car or bike, just tell me and I'll try my best.</p><p>I really hope you enjoy this little garage I've made for you.</p><p style="text-align:right;font-size:26px">♡</p><button id="enter">Enter your garage</button></div></div>
 <div id="bye"><span>I'll always be waiting for you here.</span></div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -313,7 +327,7 @@ function addSlot(d,x,z,yaw){
 }
 function status(){
   for(const s of slots)s.ring.visible=s.state!=='ready';
-  const s=slots[cur];$('#fail').hidden=!(s&&s.state==='error'&&!open);
+  const s=slots.find(v=>v.state==='error');$('#fail').hidden=!(s&&!open);
   if(s)$('#fail').textContent="Couldn't load "+s.name+' · tap to retry';
 }
 CARS.forEach((d,i)=>addSlot(d,-4.3,-i*4.3,-.7));
@@ -361,7 +375,7 @@ let cur=0,busy=0, dirty=true;
 async function load(s){
   busy++;s.state='loading';status();
   try{
-    const file=new URL('lite-'+String(s.lite).padStart(2,'0')+'.glb',location.href).href;
+    const file=BASE+'lite-'+String(s.lite).padStart(2,'0')+'.glb';
     s.model=await makeVehicle(s,file,()=>{});s.state='ready';if(s!==open)s.g.add(s.model);
   }catch(e){console.error(s.name,e);s.state='error';s.error=String(e.message||e).slice(0,60)}
   busy--;dirty=true;status();loadAll();
@@ -380,16 +394,17 @@ const orbitCam=new THREE.PerspectiveCamera(40,1,.05,100);
 const orbit=new OrbitControls(orbitCam,renderer.domElement);orbit.enabled=false;orbit.enablePan=false;orbit.enableDamping=true;
 let open=null;
 function ui(detail){
-  for(const id of ['#back','#card','#bg'])$(id).hidden=!detail;
+  for(const id of ['#back','#pill','#name','#bg'])$(id).hidden=!detail;
+  $('#card').hidden=true;$('#walk').hidden=detail;
   for(const id of ['#tabs','#exitbar'])$(id).hidden=detail;
   orbit.enabled=detail;if(detail)$('#fail').hidden=true;resize();
 }
 let shown=null, ticket=0;
 function show(s){
   open=s;shown=s.model;room.add(shown);$('#card').scrollTop=0;
-  $('#card h1').textContent=s.name;$('#card p').textContent=s.msg;
+  $('#card h1').textContent=s.name+' ♡';$('#name').textContent=s.name;document.body.classList.toggle('bike',s.i>=14);$('#card p').textContent=s.msg;
   orbit.target.set(0,s.h*.4,0);
-  const L=Math.min(s.len,6), d=L*.57/(Math.tan(20*Math.PI/180)*Math.min(innerWidth/(innerHeight*.64),1.5));
+  const L=Math.min(s.len,6), d=L*.57/(Math.tan(20*Math.PI/180)*Math.min(innerWidth/innerHeight,1.5));
   orbit.minDistance=L*.45;orbit.maxDistance=d*2;orbit.minPolarAngle=.02;orbit.maxPolarAngle=1.62;
   orbitCam.position.set(d*.6,orbit.target.y+d*.2,d*.77);orbit.update();
   ui(true);history.pushState({v:1},'');
@@ -409,34 +424,36 @@ function close(){
 $('#back').onclick=()=>history.back();
 addEventListener('popstate',close);
 
-/* ---------- swipe through the collection ---------- */
-let pos=0,drag=null,entered=false;
-const el=renderer.domElement, ray=new THREE.Raycaster(), look=new V3(), P=new V3(), L=new V3();
-function pose(i,p,l){const s=slots[i],g=s.g.position,car=i<14;p.set(car?1.5:.4,car?1.95:1.65,g.z+(car?2.6:1.7));l.set(g.x,car?.55:.6,g.z)}
-function go(i){cur=THREE.MathUtils.clamp(i,0,23);document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',(cur>=14)===(b.dataset.c==='14')));status()}
-pose(0,cam.position,look);cam.rotation.order='XYZ';
-el.addEventListener('pointerdown',e=>{if(!open){el.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,t:performance.now(),from:cur,moved:false}}});
-el.addEventListener('pointermove',e=>{if(!drag||open)return;const dx=e.clientX-drag.x;
-  if(Math.hypot(dx,e.clientY-drag.y)>10)drag.moved=true;
-  if(drag.moved)pos=THREE.MathUtils.clamp(drag.from-dx/(innerWidth*.7),Math.max(0,drag.from-1),Math.min(23,drag.from+1));});
-el.addEventListener('pointerup',e=>{if(!drag||open){drag=null;return}
-  const dx=e.clientX-drag.x,fast=Math.abs(dx)>35&&performance.now()-drag.t<300;
-  if(drag.moved)go(fast?drag.from-Math.sign(dx):Math.round(pos));
-  else{ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
-    const v=ray.intersectObjects(slots.map(s=>s.hit))[0]?.object.userData.s;
-    if(v){if(v.state==='ready')show(v);else if(v.state==='error')load(v)}}
-  drag=null;});
-el.addEventListener('pointercancel',()=>{drag=null});
-addEventListener('keydown',e=>{if(!open&&entered){if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)}});
+/* ---------- look around with your finger ---------- */
+let entered=false,yaw=0,pitch=-.12,goal=null,walk=0,pinch=0,moved=0;
+const el=renderer.domElement, ray=new THREE.Raycaster(), fingers=new Map();
+cam.rotation.order='YXZ';cam.position.set(0,1.75,7);
+function step(d){cam.position.x=THREE.MathUtils.clamp(cam.position.x-Math.sin(yaw)*d,-6.5,6.5);cam.position.z=THREE.MathUtils.clamp(cam.position.z-Math.cos(yaw)*d,-62,8)}
+function go(i){cur=i;const g=slots[i].g.position,car=i<14;
+  const p=new V3(car?1.5:.4,car?1.95:1.65,g.z+(car?2.6:1.7)), dx=g.x-p.x,dz=g.z-p.z;
+  goal={p,yaw:Math.atan2(-dx,-dz),pitch:Math.atan2((car?.55:.6)-p.y,Math.hypot(dx,dz))};
+  document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',(i>=14)===(b.dataset.c==='14')))}
+el.addEventListener('pointerdown',e=>{if(open)return;el.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===1)moved=0;pinch=0;goal=null});
+el.addEventListener('pointermove',e=>{const p=fingers.get(e.pointerId);if(!p||open)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(fingers.size===2){const [a,b]=[...fingers.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch)step((d-pinch)*.035);pinch=d;moved=99}
+  else{yaw+=dx*.006;pitch=THREE.MathUtils.clamp(pitch+dy*.004,-.75,.55)}});
+const lift=e=>{if(!fingers.delete(e.pointerId)||open||e.type!=='pointerup'||moved>10)return;
+  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+  const v=ray.intersectObjects(slots.map(s=>s.hit))[0]?.object.userData.s;
+  if(v){cur=v.i;if(v.state==='ready')show(v);else if(v.state==='error')load(v)}};
+el.addEventListener('pointerup',lift);el.addEventListener('pointercancel',lift);
+document.querySelectorAll('[data-w]').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);goal=null;walk=+b.dataset.w};b.onpointerup=b.onpointercancel=()=>walk=0;b.oncontextmenu=e=>e.preventDefault()});
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>go(+b.dataset.c));
-$('#fail').onclick=()=>load(slots[cur]);
+$('#fail').onclick=()=>{const s=slots.find(v=>v.state==='error');if(s)load(s)};
+$('#pill').onclick=()=>{$('#card').hidden=false;$('#pill').hidden=$('#name').hidden=true;$('#card').scrollTop=0};
+$('#close').onclick=()=>{$('#card').hidden=true;$('#pill').hidden=$('#name').hidden=false};
 $('#enter').onclick=()=>{entered=true;dirty=true;const l=$('#letter');l.style.opacity=0;setTimeout(()=>l.hidden=true,600)};
 $('#exit').onclick=()=>{$('#bye').classList.add('on');setTimeout(()=>{
   if(parent!==window)parent.postMessage({type:'garage-exit'},'*');else history.back()},4500)};
 
-function resize(){const d=!!open,h=Math.round(innerHeight*(d?.64:1)),w=innerWidth;renderer.setSize(w,h);
+function resize(){const d=!!open,h=innerHeight,w=innerWidth;renderer.setSize(w,h);
   cam.aspect=orbitCam.aspect=w/h;cam.fov=w/h<1?78:58;cam.updateProjectionMatrix();
-  if(d)orbitCam.setViewOffset(w,h,0,-.15*h,w,h);orbitCam.updateProjectionMatrix()}
+  if(d)orbitCam.setViewOffset(w,h,0,-.22*h,w,h);orbitCam.updateProjectionMatrix()}
 addEventListener('resize',()=>{resize();dirty=true});
 
 /* ---------- animation + lighting reveal ---------- */
@@ -455,11 +472,11 @@ renderer.setAnimationLoop(()=>{
   hemi.intensity=.18+1.15*on;sun.intensity=.08+1.15*on;hall.environmentIntensity=.15+.9*on;
   renderer.toneMappingExposure=1;
   if(open){orbit.update();renderer.render(room,orbitCam);return}
-  const a=Math.floor(pos),b=Math.min(23,a+1),f=pos-a;
   const now=performance.now(),dt=Math.min(.25,(now-(el.last||now))/1000);el.last=now;
-  if(!drag?.moved)pos+=(cur-pos)*(1-Math.exp(-dt*6));
-  pose(a,cam.position,look);pose(b,P,L);cam.position.lerp(P,f);look.lerp(L,f);cam.lookAt(look);
+  if(walk)step(walk*dt*5);
+  if(goal){const k=1-Math.exp(-dt*4);cam.position.lerp(goal.p,k);pitch+=(goal.pitch-pitch)*k;yaw+=Math.atan2(Math.sin(goal.yaw-yaw),Math.cos(goal.yaw-yaw))*k;if(cam.position.distanceTo(goal.p)<.03)goal=null}
+  cam.rotation.set(pitch,yaw,0);
   renderer.render(hall,cam);
 });
-window.garage={slots,show,go};
+window.garage={slots,show,go,cam};
 </script></body></html>
